@@ -169,7 +169,6 @@
       <p id="globe-hint">drag and scroll as you like.</p>
     </section>
   </div>
-  <footer><p>updated Nov 2nd, 2026</p></footer>
 
   <div id="lightbox" role="dialog" aria-modal="true">
     <button id="lightbox-close" aria-label="Close">&times;</button>
@@ -207,7 +206,7 @@
     const width  = Math.min(560, container.offsetWidth);
     const height = width;
     const baseRadius = width * 0.46;
-    let currentZoomK = 1; // tracks zoom multiplier for sensitivity scaling
+    let currentZoomK = 1;
 
     const projection = d3.geoOrthographic()
       .scale(baseRadius)
@@ -221,24 +220,18 @@
       .append("svg")
       .attr("width", width)
       .attr("height", height);
-
-    // Clip to sphere so zoom doesn't bleed outside
     svg.append("defs").append("clipPath")
       .attr("id", "sphere-clip")
       .append("circle")
       .attr("cx", width / 2)
       .attr("cy", height / 2)
       .attr("r", baseRadius);
-
-    // Sphere background
     const sphereBg = svg.append("circle")
       .attr("cx", width / 2)
       .attr("cy", height / 2)
       .attr("r", baseRadius)
       .attr("fill", "#faf9f7")
       .attr("stroke", "none");
-
-    // Land
     const landEl = svg.append("path")
       .attr("fill", "none")
       .attr("stroke", "#000")
@@ -275,14 +268,11 @@
 
     function redraw() {
       landEl.attr("d", path);
-      // update sphere clip and background radius to match scale
       const r = projection.scale();
       sphereBg.attr("r", r);
       svg.select("#sphere-clip circle").attr("r", r);
       drawCities();
     }
-
-    // ── Drag to rotate ──
     let dragStart = null, rotateStart = null;
     svg.call(d3.drag()
       .on("start", event => {
@@ -291,7 +281,6 @@
       })
       .on("drag", event => {
         if (!dragStart) return;
-        // divide by currentZoomK so dragging slows proportionally as you zoom in
         const sensitivity = 0.3 / currentZoomK;
         projection.rotate([
           rotateStart[0] + (event.x - dragStart[0]) * sensitivity,
@@ -300,8 +289,6 @@
         redraw();
       })
     );
-
-    // ── Scroll to zoom — minimum 1 prevents zooming out past default ──
     svg.call(d3.zoom()
       .scaleExtent([1, 8])
       .on("zoom", event => {
@@ -311,7 +298,6 @@
       })
     );
 
-    // Lightbox
     function openLightbox(city) {
       document.getElementById("lightbox-img").src = city.photo;
       document.getElementById("lightbox-img").alt = city.name;
